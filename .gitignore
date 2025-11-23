@@ -1,0 +1,389 @@
+# ============================================================
+# PCG-NET .gitignore
+# Projet de Classification des Sons du Cœur
+# ============================================================
+
+# ============================================================
+# Python
+# ============================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# ============================================================
+# Machine Learning / Deep Learning
+# ============================================================
+
+# Trained models (grands fichiers)
+*.pth
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.pt
+*.ckpt
+*.safetensors
+
+# Sauf si vous voulez versionner un modèle spécifique:
+# !models/best_model.pth
+
+# TensorBoard logs
+runs/
+logs/
+tensorboard/
+
+# Weights & Biases
+wandb/
+
+# MLflow
+mlruns/
+
+# Datasets (ne pas versionner les grands datasets)
+# Décommentez si vos données sont trop volumineuses
+# heart_sound/
+# data/
+# *.wav
+# *.mp3
+
+# Checkpoints
+checkpoints/
+*.ckpt
+
+# Cache de features extraites
+*.npy
+*.npz
+cache/
+*.cache
+
+# ============================================================
+# Résultats et Sorties
+# ============================================================
+
+# Dossier de résultats
+results/
+outputs/
+experiments/
+
+# Visualisations générées
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.svg
+
+# Exceptions: gardez les images de documentation
+!docs/**/*.png
+!docs/**/*.jpg
+!README_images/**/*.png
+
+# Fichiers temporaires
+temp/
+tmp/
+temp_uploads/
+*.tmp
+
+# ============================================================
+# JavaFX / Maven
+# ============================================================
+
+# Maven
+javafx-app/target/
+javafx-app/.mvn/
+javafx-app/mvnw
+javafx-app/mvnw.cmd
+
+# Compiled class files
+*.class
+
+# Log files
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs
+hs_err_pid*
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+javafx-app/.idea/
+javafx-app/*.iml
+
+# Eclipse
+.classpath
+.project
+.settings/
+javafx-app/.classpath
+javafx-app/.project
+javafx-app/.settings/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# ============================================================
+# Système d'exploitation
+# ============================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ============================================================
+# Éditeurs de texte
+# ============================================================
+
+# Vim
+*.swp
+*.swo
+*~
+.*.sw?
+
+# Emacs
+\#*\#
+.#*
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# ============================================================
+# Fichiers Spécifiques au Projet
+# ============================================================
+
+# Configurations locales
+config_local.py
+local_config.py
+.env.local
+
+# Notes personnelles
+notes.txt
+TODO.txt
+*.draft
+
+# Bases de données locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Sauvegardes
+*.bak
+*.backup
+
+# Fichiers de test temporaires
+test_*.wav
+test_output/
+
+# ============================================================
+# Exceptions (fichiers à garder)
+# ============================================================
+
+# Gardez les fichiers de configuration importants
+!config.py
+!requirements.txt
+!pom.xml
+
+# Gardez les exemples de données (petits fichiers)
+# !examples/*.wav
+
+# Gardez les scripts
+!*.py
+!*.sh
+!*.java
+
+# Gardez la documentation
+!README.md
+!QUICKSTART.md
+!*.md
+
+# ============================================================
+# Notes
+# ============================================================
+# Pour ignorer un fichier spécifique déjà tracké:
+# git rm --cached <file>
+#
+# Pour voir les fichiers ignorés:
+# git status --ignored
+# ============================================================
+
