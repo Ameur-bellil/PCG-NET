@@ -29,7 +29,7 @@ class Trainer:
         self.criterion = nn.CrossEntropyLoss()
         self.optimizer = optim.Adam(model.parameters(), lr=config['learning_rate'])
         self.scheduler = ReduceLROnPlateau(self.optimizer, mode='min',
-                                          factor=0.5, patience=5, verbose=True)
+                                          factor=0.5, patience=5)
 
         # Training history
         self.history = {
@@ -338,4 +338,3 @@ def plot_roc_curve(y_true, y_probs, save_path='results/roc_curve.png'):
     plt.savefig(save_path, dpi=300, bbox_inches='tight')
     print(f"ROC curve plot saved to {save_path}")
     plt.close()
-
