@@ -297,5 +297,5 @@ Pour questions ou problèmes, ouvrir une issue sur le repository.
 
 ---
 
-**Note**: Ce projet utilise des données PhysioNet/Heart Sound Dataset. Assurez-vous de respecter les conditions d'utilisation des données.
+**Note**: Ce projet utilise des données PhysioNet/Heart Sound Dataset (https://www.kaggle.com/datasets/swapnilpanda/heart-sound-database).
 
