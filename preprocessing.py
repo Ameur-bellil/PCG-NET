@@ -33,10 +33,15 @@ class AudioPreprocessor:
         high = highcut / nyquist
         b, a = signal.butter(5, [low, high], btype='band')
         filtered = signal.filtfilt(b, a, audio)
+        # Remove any NaN or Inf values that may result from filtering
+        filtered = np.nan_to_num(filtered, nan=0.0, posinf=0.0, neginf=0.0)
         return filtered
 
     def normalize_audio(self, audio):
         """Normalize audio to [-1, 1]"""
+        # Remove NaN and Inf values
+        audio = np.nan_to_num(audio, nan=0.0, posinf=0.0, neginf=0.0)
+
         if np.max(np.abs(audio)) > 0:
             return audio / np.max(np.abs(audio))
         return audio
@@ -152,4 +157,3 @@ class FeatureExtractor:
             return np.concatenate([mfcc, spectral, chroma], axis=0)
         else:
             return self.extract_mfcc(audio)
-
