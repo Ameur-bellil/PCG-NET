@@ -1,8 +1,8 @@
 #!/bin/bash
-# Quick training script for different models
+# Quick training script for RNN model only
 
 echo "=========================================="
-echo "PCG-NET Training Script"
+echo "PCG-NET Training Script - RNN"
 echo "=========================================="
 echo ""
 
@@ -24,68 +24,37 @@ if [ ! -f "venv/.installed" ]; then
 fi
 
 echo ""
-echo "Choose a model to train:"
-echo "1) CNN 2D (Default - Recommended)"
-echo "2) CNN 1D"
-echo "3) CRNN (CNN + LSTM)"
-echo "4) ResNet"
+echo "Training RNN model for heart sound classification"
 echo ""
-read -p "Enter choice (1-4): " choice
 
-case $choice in
-    1)
-        MODEL="cnn2d"
-        ;;
-    2)
-        MODEL="cnn1d"
-        ;;
-    3)
-        MODEL="crnn"
-        ;;
-    4)
-        MODEL="resnet"
-        ;;
-    *)
-        echo "Invalid choice. Using CNN 2D."
-        MODEL="cnn2d"
-        ;;
-esac
+# Training parameters
+read -p "Use class weights for imbalanced dataset? (y/n): " use_weights
+read -p "Number of epochs (default 50): " epochs
+read -p "Batch size (default 32): " batch_size
+read -p "Learning rate (default 0.001): " lr
 
-echo ""
-read -p "Use class weights for imbalanced data? (y/n, default=y): " weights
-WEIGHTS_FLAG=""
-if [ "$weights" != "n" ]; then
-    WEIGHTS_FLAG="--use_class_weights"
+# Set defaults
+epochs=${epochs:-50}
+batch_size=${batch_size:-32}
+lr=${lr:-0.001}
+
+# Build command
+CMD="python main.py --epochs $epochs --batch_size $batch_size --learning_rate $lr"
+
+if [ "$use_weights" = "y" ]; then
+    CMD="$CMD --use_class_weights"
 fi
 
 echo ""
-read -p "Number of epochs (default=50): " epochs
-EPOCHS=${epochs:-50}
-
-echo ""
-read -p "Batch size (default=32): " batch_size
-BATCH_SIZE=${batch_size:-32}
-
-echo ""
-echo "=========================================="
-echo "Training Configuration:"
-echo "Model: $MODEL"
-echo "Epochs: $EPOCHS"
-echo "Batch Size: $BATCH_SIZE"
-echo "Class Weights: $([ -n "$WEIGHTS_FLAG" ] && echo 'Yes' || echo 'No')"
-echo "=========================================="
+echo "Running: $CMD"
 echo ""
 
 # Run training
-python main.py \
-    --model $MODEL \
-    --epochs $EPOCHS \
-    --batch_size $BATCH_SIZE \
-    $WEIGHTS_FLAG
+$CMD
 
 echo ""
 echo "=========================================="
 echo "Training completed!"
-echo "Check the 'results' directory for outputs."
+echo "Check the results/ folder for outputs"
 echo "=========================================="
 

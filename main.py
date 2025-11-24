@@ -1,5 +1,5 @@
 """
-Main script for training heart sound classification models
+Main script for training heart sound classification models - RNN ONLY
 """
 import os
 import torch
@@ -14,7 +14,7 @@ from trainer import Trainer, Evaluator, plot_training_history, plot_confusion_ma
 
 
 def train_model(args):
-    """Main training function"""
+    """Main training function - RNN ONLY"""
 
     # Set device
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -22,7 +22,7 @@ def train_model(args):
 
     # Create results directory with timestamp
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    result_dir = os.path.join(config.RESULTS_DIR, f"{args.model}_{timestamp}")
+    result_dir = os.path.join(config.RESULTS_DIR, f"rnn_{timestamp}")
     os.makedirs(result_dir, exist_ok=True)
     print(f"Results will be saved to: {result_dir}")
 
@@ -44,11 +44,11 @@ def train_model(args):
     class_weights = calculate_class_weights(train_loader.dataset)
     print(f"\nClass weights: {class_weights}")
 
-    # Create model
+    # Create model - RNN ONLY
     print("\n" + "="*60)
-    print(f"CREATING MODEL: {args.model.upper()}")
+    print("CREATING MODEL: RNN")
     print("="*60)
-    model = get_model(args.model, num_classes=config.NUM_CLASSES)
+    model = get_model('rnn', num_classes=config.NUM_CLASSES)
     print(model)
 
     # Count parameters
@@ -71,7 +71,7 @@ def train_model(args):
 
     # Train model
     print("\n" + "="*60)
-    print("TRAINING")
+    print("TRAINING RNN MODEL")
     print("="*60)
     model_save_path = os.path.join(result_dir, 'best_model.pth')
     history = trainer.train(num_epochs=args.epochs, save_path=model_save_path)
@@ -101,7 +101,7 @@ def train_model(args):
 
     # Save configuration
     config_dict = {
-        'model': args.model,
+        'model': 'rnn',
         'feature_type': args.feature_type,
         'batch_size': args.batch_size,
         'epochs': args.epochs,
@@ -111,6 +111,9 @@ def train_model(args):
         'n_mfcc': config.N_MFCC,
         'n_mels': config.N_MELS,
         'use_class_weights': args.use_class_weights,
+        'rnn_hidden_size': config.RNN_HIDDEN_SIZE,
+        'rnn_num_layers': config.RNN_NUM_LAYERS,
+        'rnn_bidirectional': config.RNN_BIDIRECTIONAL,
         'best_val_loss': trainer.best_val_loss,
         'final_metrics': {k: float(v) if not isinstance(v, (list, dict)) else v
                          for k, v in metrics.items() if k != 'confusion_matrix'}
@@ -121,17 +124,14 @@ def train_model(args):
 
     print(f"\n✓ All results saved to: {result_dir}")
     print("\n" + "="*60)
-    print("TRAINING COMPLETED SUCCESSFULLY!")
+    print("RNN TRAINING COMPLETED SUCCESSFULLY!")
     print("="*60)
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Train heart sound classification model')
+    parser = argparse.ArgumentParser(description='Train heart sound classification model - RNN ONLY')
 
-    # Model parameters
-    parser.add_argument('--model', type=str, default='cnn2d',
-                       choices=['cnn2d', 'cnn1d', 'crnn', 'resnet'],
-                       help='Model architecture to use')
+    # Feature parameters
     parser.add_argument('--feature_type', type=str, default='mel_spectrogram',
                        choices=['mfcc', 'mel_spectrogram', 'combined'],
                        help='Type of features to extract')
@@ -154,10 +154,13 @@ def main():
 
     args = parser.parse_args()
 
+    print("\n" + "="*60)
+    print("HEART SOUND CLASSIFICATION - RNN")
+    print("="*60)
+
     # Train model
     train_model(args)
 
 
 if __name__ == '__main__':
     main()
-

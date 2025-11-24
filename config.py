@@ -1,5 +1,5 @@
 """
-Configuration file for heart sound classification project
+Configuration file for heart sound classification project - RNN ONLY
 """
 import os
 
@@ -26,11 +26,18 @@ N_FFT = 2048
 HOP_LENGTH = 512
 N_MELS = 128
 
-# Model parameters
+# Model parameters - RNN ONLY
+MODEL_NAME = 'rnn'  # Only RNN is supported
 BATCH_SIZE = 32
 EPOCHS = 50
 LEARNING_RATE = 0.001
 EARLY_STOPPING_PATIENCE = 10
+
+# RNN specific parameters
+RNN_HIDDEN_SIZE = 128
+RNN_NUM_LAYERS = 2
+RNN_DROPOUT = 0.5
+RNN_BIDIRECTIONAL = True
 
 # Classes
 CLASSES = ['healthy', 'unhealthy']
@@ -38,4 +45,3 @@ NUM_CLASSES = len(CLASSES)
 
 # Device
 DEVICE = 'cuda'  # will be set dynamically in code
-

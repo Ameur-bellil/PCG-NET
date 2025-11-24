@@ -1,5 +1,6 @@
 """
-Training and evaluation utilities for heart sound classification
+Training and evaluation utilities for heart sound classification - RNN
+Trainer optimized for RNN model training
 """
 import torch
 import torch.nn as nn
