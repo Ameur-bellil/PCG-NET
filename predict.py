@@ -1,112 +1,163 @@
 """
-Prediction script for heart sound classification
+Inference pipeline for heart sound classification
 """
-import torch
-import argparse
-import os
+
 import numpy as np
-from preprocessing import AudioPreprocessor, FeatureExtractor
-from models import get_model
-import config
+import librosa
+from keras.models import load_model
+
+from config import (
+    SAMPLE_RATE, MAX_SOUND_CLIP_DURATION,
+    N_MFCC, MODEL_PATH, THRESHOLD, CLASSES
+)
 
 
-def predict_single_file(model, file_path, device, feature_type='mel_spectrogram'):
-    """Predict class for a single audio file"""
+def preprocess_audio(audio_path, duration=MAX_SOUND_CLIP_DURATION, sr=SAMPLE_RATE):
+    """
+    Preprocess a single audio file for prediction
 
+    Args:
+        audio_path: Path to audio file
+        duration: Maximum duration in seconds
+        sr: Sample rate
+
+    Returns:
+        MFCC features ready for model prediction
+    """
+    input_length = sr * duration
+
+    try:
+        # Load audio file
+        X, sr = librosa.load(audio_path, sr=sr, duration=duration, res_type='kaiser_fast')
+        dur = librosa.get_duration(y=X, sr=sr)
+
+        # Pad audio if too short
+        if round(dur) < duration:
+            X = librosa.util.fix_length(data=X, size=input_length)
+
+        # Extract MFCC features
+        mfccs = np.mean(librosa.feature.mfcc(y=X, sr=sr, n_mfcc=N_MFCC).T, axis=0)
+        feature = np.array(mfccs).reshape([-1, 1])
+
+        # Add batch dimension
+        feature = np.expand_dims(feature, axis=0)
+
+        return feature
+
+    except Exception as e:
+        print(f"Error processing audio file: {str(e)}")
+        return None
+
+
+def predict(model, audio_path, threshold=THRESHOLD):
+    """
+    Predict heart sound classification for a single audio file
+
+    Args:
+        model: Trained Keras model
+        audio_path: Path to audio file
+        threshold: Classification threshold
+
+    Returns:
+        Dictionary with prediction results
+    """
     # Preprocess audio
-    preprocessor = AudioPreprocessor(
-        sample_rate=config.SAMPLE_RATE,
-        duration=config.DURATION
-    )
-    audio = preprocessor.preprocess(file_path)
+    features = preprocess_audio(audio_path)
 
-    if audio is None:
-        return None, None
+    if features is None:
+        return None
 
-    # Extract features
-    feature_extractor = FeatureExtractor(
-        sample_rate=config.SAMPLE_RATE,
-        n_mfcc=config.N_MFCC,
-        n_mels=config.N_MELS
-    )
-    features = feature_extractor.extract_all_features(audio, feature_type)
+    # Make prediction
+    predictions = model.predict(features, verbose=0)
+    probability = predictions[0][1]  # Probability for unhealthy class
 
-    # Convert to tensor and add batch and channel dimensions
-    features = torch.FloatTensor(features).unsqueeze(0).unsqueeze(0)
-    features = features.to(device)
+    # Apply threshold
+    predicted_class = 1 if probability >= threshold else 0
+    predicted_label = CLASSES[predicted_class]
 
-    # Predict
-    model.eval()
-    with torch.no_grad():
-        outputs = model(features)
-        probs = torch.softmax(outputs, dim=1)
-        predicted_class = torch.argmax(probs, dim=1).item()
-        confidence = probs[0, predicted_class].item()
+    confidence = probability if predicted_class == 1 else 1 - probability
 
-    return predicted_class, confidence
+    return {
+        'predicted_class': predicted_class,
+        'predicted_label': predicted_label,
+        'confidence': confidence,
+        'probabilities': {
+            'healthy': predictions[0][0],
+            'unhealthy': predictions[0][1]
+        }
+    }
+
+
+def predict_batch(model, audio_paths, threshold=THRESHOLD):
+    """
+    Predict classifications for multiple audio files
+
+    Args:
+        model: Trained Keras model
+        audio_paths: List of audio file paths
+        threshold: Classification threshold
+
+    Returns:
+        List of prediction results
+    """
+    results = []
+
+    for audio_path in audio_paths:
+        print(f"Processing: {audio_path}")
+        result = predict(model, audio_path, threshold)
+
+        if result:
+            results.append({
+                'file': audio_path,
+                **result
+            })
+
+    return results
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Predict heart sound classification')
-    parser.add_argument('--audio_file', type=str, required=True,
-                       help='Path to audio file')
-    parser.add_argument('--model_path', type=str, required=True,
-                       help='Path to trained model checkpoint')
-    parser.add_argument('--model_type', type=str, default='cnn2d',
-                       choices=['cnn2d', 'cnn1d', 'crnn', 'resnet'],
-                       help='Model architecture')
-    parser.add_argument('--feature_type', type=str, default='mel_spectrogram',
-                       choices=['mfcc', 'mel_spectrogram', 'combined'],
-                       help='Type of features to extract')
+    """Main inference pipeline"""
+    import sys
 
-    args = parser.parse_args()
-
-    # Check if file exists
-    if not os.path.exists(args.audio_file):
-        print(f"Error: Audio file not found: {args.audio_file}")
-        return
-
-    if not os.path.exists(args.model_path):
-        print(f"Error: Model file not found: {args.model_path}")
-        return
-
-    # Set device
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    print(f"Using device: {device}")
+    print("=" * 60)
+    print("Heart Sound Classification Inference")
+    print("=" * 60)
 
     # Load model
-    print(f"Loading model from {args.model_path}...")
-    model = get_model(args.model_type, num_classes=config.NUM_CLASSES)
-    checkpoint = torch.load(args.model_path, map_location=device)
-    model.load_state_dict(checkpoint['model_state_dict'])
-    model = model.to(device)
-    print("✓ Model loaded successfully")
-
-    # Predict
-    print(f"\nAnalyzing audio file: {args.audio_file}")
-    predicted_class, confidence = predict_single_file(
-        model, args.audio_file, device, args.feature_type
-    )
-
-    if predicted_class is None:
-        print("Error: Could not process audio file")
+    print(f"\nLoading model from: {MODEL_PATH}")
+    try:
+        model = load_model(MODEL_PATH)
+        print("Model loaded successfully!")
+    except Exception as e:
+        print(f"Error loading model: {str(e)}")
+        print("Please train the model first using train.py")
         return
 
-    # Display results
-    class_names = ['Healthy', 'Unhealthy']
-    print("\n" + "="*60)
-    print("PREDICTION RESULTS")
-    print("="*60)
-    print(f"Predicted Class: {class_names[predicted_class]}")
-    print(f"Confidence: {confidence*100:.2f}%")
-    print("="*60)
+    # Check command line arguments
+    if len(sys.argv) < 2:
+        print("\nUsage: python predict.py <audio_file_path>")
+        print("Example: python predict.py heart_sound/train/healthy/a0007.wav")
+        return
 
-    # Print probabilities for both classes
-    print("\nClass Probabilities:")
-    print(f"  Healthy:   {(1-confidence)*100 if predicted_class == 1 else confidence*100:.2f}%")
-    print(f"  Unhealthy: {confidence*100 if predicted_class == 1 else (1-confidence)*100:.2f}%")
+    audio_path = sys.argv[1]
+
+    # Make prediction
+    print(f"\nPredicting for: {audio_path}")
+    result = predict(model, audio_path)
+
+    if result:
+        print("\n" + "=" * 60)
+        print("PREDICTION RESULTS")
+        print("=" * 60)
+        print(f"Predicted Class: {result['predicted_label'].upper()}")
+        print(f"Confidence: {result['confidence']:.2%}")
+        print(f"\nProbabilities:")
+        print(f"  Healthy:   {result['probabilities']['healthy']:.4f}")
+        print(f"  Unhealthy: {result['probabilities']['unhealthy']:.4f}")
+        print("=" * 60)
+    else:
+        print("Prediction failed!")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
-
